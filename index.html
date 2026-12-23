@@ -3,73 +3,100 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Garment IE Line & Bottleneck System</title>
+  <meta name="theme-color" content="#0b1220" />
+  <title>USG PCC — Garment Line &amp; Bottleneck Command</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --panel: #1e293b;
-      --panel-2: #162032;
-      --text: #f8fafc;
+      --bg: #0b1220;
+      --panel: #131d31;
+      --panel-2: #0f1728;
+      --text: #f1f5f9;
       --muted: #94a3b8;
       --accent: #38bdf8;
+      --accent-2: #0284c7;
       --ok: #22c55e;
       --warn: #f59e0b;
       --bad: #ef4444;
-      --border: #334155;
+      --border: #26354f;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); }
-    header {
-      display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
-      padding: 14px 18px; background: var(--panel); border-bottom: 1px solid var(--border);
-      position: sticky; top: 0; z-index: 20;
-    }
-    h1 { margin: 0; font-size: 18px; }
-    .sub { color: var(--muted); font-size: 12px; }
-    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    * { box-sizing: border-box; font-family: Inter, system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
     button, select, input {
       background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
-      border-radius: 8px; padding: 8px 10px; font-size: 13px;
+      border-radius: 8px; padding: 8px 11px; font-size: 13px;
     }
-    button { cursor: pointer; font-weight: 600; }
-    button.primary { background: var(--accent); color: #062033; border: none; }
+    button { cursor: pointer; font-weight: 600; transition: opacity .15s ease, transform .08s ease; }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    button.primary { background: var(--accent); color: #051826; border: none; }
     button.ok { background: var(--ok); color: #052312; border: none; }
     button.warn { background: var(--warn); color: #1f1300; border: none; }
     button.danger { background: var(--bad); color: #fff; border: none; }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
-    nav {
-      display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 18px;
-      background: #111a2e; border-bottom: 1px solid var(--border);
-    }
-    .tab-btn.active { background: var(--accent); color: #062033; border-color: var(--accent); }
-    main { padding: 18px; max-width: 1400px; margin: 0 auto; }
-    .view { display: none; }
-    .view.active { display: block; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
     .grid { display: grid; gap: 14px; }
-    .kpi-grid { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+    .kpi-grid { grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); }
     .two-col { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
     .card {
       background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
     }
     .card h3 { margin: 0 0 10px; font-size: 15px; }
     .kpi-val { font-size: 24px; font-weight: 700; margin-top: 4px; }
-    .muted { color: var(--muted); font-size: 12px; }
-    .sync-status { font-size: 12px; color: var(--muted); padding: 4px 8px; border-radius: 6px; background: var(--panel-2); border: 1px solid var(--border); }
-    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
     th, td { border: 1px solid var(--border); padding: 7px 8px; text-align: left; }
-    th { background: #0d1526; color: #cbd5e1; position: sticky; top: 0; }
-    .badge { padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; }
-    .b-ok { background: rgba(34,197,94,.2); color: #86efac; }
-    .b-warn { background: rgba(245,158,11,.2); color: #fcd34d; }
-    .b-bad { background: rgba(239,68,68,.2); color: #fca5a5; }
-    .b-info { background: rgba(56,189,248,.2); color: #7dd3fc; }
+    th { background: #0a101d; color: #cbd5e1; position: sticky; top: 0; }
+    .badge { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; display: inline-block; }
+    .b-ok { background: rgba(34,197,94,.18); color: #86efac; }
+    .b-warn { background: rgba(245,158,11,.18); color: #fcd34d; }
+    .b-bad { background: rgba(239,68,68,.18); color: #fca5a5; }
+    .b-info { background: rgba(56,189,248,.18); color: #7dd3fc; }
     .flow-chain { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0; }
-    .flow-node { background: #0d1526; border: 1px solid var(--border); padding: 6px 10px; border-radius: 8px; font-size: 12px; }
-    canvas { width: 100%; height: 260px; background: #0d1526; border-radius: 10px; border: 1px solid var(--border); }
+    .flow-node { background: #0a101d; border: 1px solid var(--border); padding: 6px 10px; border-radius: 8px; font-size: 12px; }
+    canvas { width: 100%; height: 270px; background: #0a101d; border-radius: 10px; border: 1px solid var(--border); display: block; }
+    .toast {
+      position: fixed; right: 18px; bottom: 18px; z-index: 60; max-width: 420px;
+      background: #0f172a; border: 1px solid var(--accent); color: var(--text);
+      padding: 11px 14px; border-radius: 10px; font-size: 13px; box-shadow: 0 10px 25px rgba(0,0,0,.45);
+      display: none;
+    }
+    .toast.err { border-color: var(--bad); color: #fecaca; }
+    /* Login Overlay */
+    #loginScreen {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+      background: radial-gradient(circle at top, #172846 0%, #0b1220 65%);
+    }
+    .login-box {
+      width: 100%; max-width: 420px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; padding: 24px; box-shadow: 0 20px 50px rgba(0,0,0,.45);
+    }
+    .login-box h2 { margin: 0 0 4px; font-size: 20px; }
+    .login-field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .login-field label { font-size: 12px; color: var(--muted); }
+    /* App Shell */
+    #appShell { display: none; }
+    header {
+      display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+      padding: 13px 18px; background: var(--panel); border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 25;
+    }
+    h1 { margin: 0; font-size: 17px; }
+    .sub { color: var(--muted); font-size: 12px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .sync-pill {
+      font-size: 12px; color: #cbd5e1; padding: 5px 9px; border-radius: 7px;
+      background: var(--panel-2); border: 1px solid var(--border);
+    }
+    nav {
+      display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 18px;
+      background: #0d1627; border-bottom: 1px solid var(--border);
+    }
+    .tab-btn.active { background: var(--accent); color: #051826; border-color: var(--accent); }
+    main { padding: 18px; max-width: 1440px; margin: 0 auto; }
+    .view { display: none; }
+    .view.active { display: block; }
     .print-only { display: none; }
     @media print {
-      header, nav, .no-print { display: none !important; }
+      header, nav, .no-print, .toast { display: none !important; }
       body { background: #fff; color: #000; }
       .card { background: #fff; color: #000; border: 1px solid #999; break-inside: avoid; }
       th { background: #eee; color: #000; }
@@ -81,208 +108,304 @@
   </style>
 </head>
 <body>
-  <header>
-    <div>
-      <h1>Garment IE Line &amp; Bottleneck System</h1>
-      <div class="sub">One-Piece Flow • Target/Hari = Total SMV × MP × Eff (70%) • WIP &gt; 30 Bottleneck • Cloud Sync</div>
+  <!-- Layar Login ID + PIN -->
+  <section id="loginScreen">
+    <div class="login-box">
+      <div class="badge b-info" style="margin-bottom:8px">PT UNGARAN SARI GARMENTS KARANGJATI</div>
+      <h2>USG PCC Command</h2>
+      <div class="muted" style="margin-bottom:16px">Masuk menggunakan ID &amp; PIN Anda</div>
+      <form onsubmit="handleLogin(event)">
+        <div class="login-field">
+          <label for="loginId">ID Pengguna</label>
+          <input id="loginId" type="text" required autocomplete="username" />
+        </div>
+        <div class="login-field">
+          <label for="loginPin">PIN Akses</label>
+          <input id="loginPin" type="password" inputmode="numeric" required autocomplete="current-password" />
+        </div>
+        <button type="submit" class="primary" style="width:100%;padding:10px">Masuk ke Command Center</button>
+      </form>
+      <div id="loginError" class="muted" style="color:#fca5a5;margin-top:10px;min-height:18px"></div>
     </div>
-    <div class="toolbar">
-      <button id="btnRefresh" class="primary" onclick="syncFromCloud(true)">Refresh Data</button>
-      <span id="syncStatus" class="sync-status">Cache lokal</span>
-      <label class="muted">Jam Kerja (mnt): <input id="workMinutes" type="number" value="480" min="60" style="width:76px" onchange="renderAll()" /></label>
-      <label class="muted">Eff Target (%): <input id="targetEff" type="number" value="70" min="1" max="100" style="width:66px" onchange="renderAll()" /></label>
-      <button class="primary" onclick="exportPdf('dashboard')">Export PDF Dashboard</button>
-      <button class="warn" onclick="exportPdf('reports')">Export PDF Tabel (H/W/M)</button>
-      <button class="ok" onclick="downloadReportCsv()">Download Tabel CSV</button>
-      <button class="ok" onclick="loadSampleData(true)">Muat Contoh Data</button>
-      <button class="danger" onclick="clearAllData()">Hapus Semua Data</button>
-    </div>
-  </header>
+  </section>
 
-  <nav>
-    <button class="tab-btn active" data-view="dashboard" onclick="switchTab('dashboard')">Main Dashboard</button>
-    <button class="tab-btn" data-view="setup" onclick="switchTab('setup')">Line, Style &amp; Proses</button>
-    <button class="tab-btn" data-view="hourly" onclick="switchTab('hourly')">Input Output Per Jam</button>
-    <button class="tab-btn" data-view="editor" onclick="switchTab('editor')">Edit Semua Data</button>
-    <button class="tab-btn" data-view="reports" onclick="switchTab('reports')">Laporan Harian / Cum / W / M</button>
-  </nav>
+  <!-- Aplikasi Utama -->
+  <div id="appShell">
+    <header>
+      <div>
+        <h1>USG PCC — Garment Line &amp; Bottleneck Command</h1>
+        <div class="sub">PT UNGARAN SARI GARMENTS KARANGJATI • One-Piece Flow • Changeover (S1→S2) &amp; Parallel (A/B) • WIP &gt; 30 Bottleneck</div>
+      </div>
+      <div class="toolbar">
+        <span id="userBadge" class="sync-pill">User: admin karangjati</span>
+        <button id="btnRefresh" class="primary" onclick="syncFromCloud(true)">Sync Cloud</button>
+        <span id="syncStatus" class="sync-pill">Siap (Lokal)</span>
+        <label class="muted">Jam Kerja: <input id="workMinutes" type="number" value="480" min="60" style="width:72px" onchange="renderAll()" /></label>
+        <label class="muted">Eff (%): <input id="targetEff" type="number" value="70" min="1" max="100" style="width:62px" onchange="renderAll()" /></label>
+        <button class="primary" onclick="exportPdf('dashboard')">PDF Dashboard</button>
+        <button class="warn" onclick="exportPdf('reports')">PDF Laporan</button>
+        <button class="ok" onclick="downloadReportCsv()">CSV Laporan</button>
+        <button class="ok" onclick="loadSampleData(true)">Contoh Data</button>
+        <button class="danger" onclick="logoutUser()">Keluar</button>
+      </div>
+    </header>
 
-  <main>
-    <section id="view-dashboard" class="view active">
-      <div class="print-only"><h2>Main Dashboard — Garment IE</h2><p id="printMetaDash"></p></div>
-      <div class="grid kpi-grid" id="kpiCards"></div>
+    <nav class="no-print">
+      <button class="tab-btn active" data-view="dashboard" onclick="switchTab('dashboard')">Command Dashboard</button>
+      <button class="tab-btn" data-view="setup" onclick="switchTab('setup')">Line, Style &amp; Proses</button>
+      <button class="tab-btn" data-view="hourly" onclick="switchTab('hourly')">Input Output Per Jam</button>
+      <button class="tab-btn" data-view="delays" onclick="switchTab('delays')">IE Delay &amp; Line Mode</button>
+      <button class="tab-btn" data-view="editor" onclick="switchTab('editor')">Edit Semua Data</button>
+      <button class="tab-btn" data-view="reports" onclick="switchTab('reports')">Laporan H / Cum / 7d / 30d</button>
+    </nav>
 
-      <div class="grid two-col" style="margin-top:14px">
-        <div class="card">
-          <h3>Grafik Actual vs Target per Line (Hari / Minggu / Bulan)</h3>
-          <div class="row no-print">
-            <select id="chartPeriod" onchange="renderAll()">
-              <option value="day">Per Day</option>
-              <option value="week">Per Week (Cum)</option>
-              <option value="month">Per Month (Cum)</option>
-            </select>
-            <select id="chartLineFilter" onchange="renderAll()">
-              <option value="ALL">Semua Line</option>
-            </select>
-            <button class="ok" onclick="downloadLineSummaryCsv()">Download Tabel Line CSV</button>
+    <main>
+      <!-- DASHBOARD -->
+      <section id="view-dashboard" class="view active">
+        <div class="print-only">
+          <h2>USG PCC — Command Dashboard (PT UNGARAN SARI GARMENTS KARANGJATI)</h2>
+          <p id="printMetaDash"></p>
+        </div>
+        <div class="grid kpi-grid" id="kpiCards"></div>
+
+        <div class="grid two-col" style="margin-top:14px">
+          <div class="card">
+            <h3>Grafik Actual vs Target per Line (Akurat 7d / 30d / Harian)</h3>
+            <div class="row no-print">
+              <select id="chartPeriod" onchange="renderAll()">
+                <option value="day">Harian (Hari Ini)</option>
+                <option value="week">Mingguan (7 Hari)</option>
+                <option value="month">Bulanan (30 Hari)</option>
+              </select>
+              <select id="chartLineFilter" onchange="renderAll()">
+                <option value="ALL">Semua Line</option>
+              </select>
+              <button class="ok" onclick="downloadLineSummaryCsv()">CSV Line</button>
+            </div>
+            <canvas id="outputChart" width="680" height="270"></canvas>
           </div>
-          <canvas id="outputChart" width="640" height="260"></canvas>
+
+          <div class="card">
+            <div class="row" style="justify-content:space-between">
+              <h3 style="margin:0">Top 10 Bottleneck (Proses 2+, WIP &gt; 30)</h3>
+              <button class="ok no-print" onclick="downloadBottleneckCsv()">CSV Bottleneck</button>
+            </div>
+            <div style="max-height:310px;overflow:auto">
+              <table>
+                <thead>
+                  <tr><th>#</th><th>Line</th><th>Style</th><th>Proses</th><th>WIP</th><th>Status</th></tr>
+                </thead>
+                <tbody id="topBottleneckBody"></tbody>
+              </table>
+            </div>
+          </div>
         </div>
 
-        <div class="card">
-          <div class="row" style="justify-content:space-between">
-            <h3 style="margin:0">Top 10 Bottleneck (Proses 2+, WIP &gt; 30)</h3>
-            <button class="ok no-print" onclick="downloadBottleneckCsv()">Download Bottleneck CSV</button>
-          </div>
-          <div style="max-height:300px;overflow:auto">
+        <div class="card" style="margin-top:14px">
+          <h3>Ringkasan Line, Mode Operasi &amp; Delay IE</h3>
+          <div style="overflow:auto">
             <table>
               <thead>
-                <tr><th>#</th><th>Line</th><th>Style</th><th>Proses</th><th>WIP</th><th>Status</th></tr>
+                <tr>
+                  <th>Line</th><th>Mode</th><th>MP</th><th>Style Aktif</th><th>Total SMV</th>
+                  <th>Target/Hari</th><th>Actual Hari Ini</th><th>Eff Pencapaian</th><th>Total WIP</th><th>Delay (mnt)</th>
+                </tr>
               </thead>
-              <tbody id="topBottleneckBody"></tbody>
+              <tbody id="lineSummaryBody"></tbody>
             </table>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div class="card" style="margin-top:14px">
-        <h3>Ringkasan Output &amp; Efisiensi per Line</h3>
-        <div style="overflow:auto">
-          <table>
-            <thead>
-              <tr>
-                <th>Line</th><th>MP (Operator)</th><th>Style Aktif</th><th>Total SMV</th>
-                <th>Target/Hari (SMV×MP×Eff)</th><th>Actual Hari Ini</th><th>Eff Line (%)</th><th>Total WIP</th>
-              </tr>
-            </thead>
-            <tbody id="lineSummaryBody"></tbody>
-          </table>
+      <!-- SETUP -->
+      <section id="view-setup" class="view">
+        <div class="grid two-col">
+          <div class="card">
+            <h3>1. Tambah Line</h3>
+            <div class="row">
+              <input id="newLineName" placeholder="Nama Line (cth: Line 30 Karangjati)" />
+              <input id="newLineOp" type="number" placeholder="MP" min="1" style="width:90px" />
+              <select id="newLineMode">
+                <option value="NORMAL">Normal (One-Piece Flow)</option>
+                <option value="CHANGEOVER">Changeover (S1→S2)</option>
+                <option value="PARALLEL">Parallel Dual-Style (A/B)</option>
+              </select>
+              <button class="primary" onclick="addLine()">Simpan Line</button>
+            </div>
+            <h3>2. Tambah Style ke Line</h3>
+            <div class="row">
+              <select id="styleLineSelect"></select>
+              <input id="newStyleCode" placeholder="Kode Style" />
+              <input id="newStyleOrder" type="number" placeholder="Order Qty (Max)" min="1" style="width:130px" />
+              <select id="newStyleSlot">
+                <option value="MAIN">Utama</option>
+                <option value="A">Paralel A</option>
+                <option value="B">Paralel B</option>
+                <option value="S1">Changeover S1</option>
+                <option value="S2">Changeover S2</option>
+              </select>
+              <button class="primary" onclick="addStyle()">Simpan Style</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>3. Tambah Proses (One-Piece Flow: P1 → P2 → P3...)</h3>
+            <div class="row">
+              <select id="procStyleSelect" onchange="renderFlowPreview()"></select>
+              <input id="newProcName" placeholder="Nama Proses" />
+              <input id="newProcSmv" type="number" step="0.01" min="0.01" placeholder="SMV" style="width:95px" />
+              <button class="primary" onclick="addProcess()">Tambah Proses</button>
+            </div>
+            <div class="muted">Urutan proses otomatis terhubung one-piece flow. Proses 1 dikecualikan dari status bottleneck.</div>
+            <div id="flowPreview" class="flow-chain"></div>
+          </div>
         </div>
-      </div>
-    </section>
 
-    <section id="view-setup" class="view">
-      <div class="grid two-col">
+        <div class="card" style="margin-top:14px">
+          <h3>Struktur Line, Style &amp; Proses — PT UNGARAN SARI GARMENTS KARANGJATI</h3>
+          <div id="setupTree"></div>
+        </div>
+      </section>
+
+      <!-- HOURLY -->
+      <section id="view-hourly" class="view">
         <div class="card">
-          <h3>1. Tambah Line</h3>
+          <h3>Input Output Per Jam (Dibatasi Max Order Style)</h3>
           <div class="row">
-            <input id="newLineName" placeholder="Nama Line (cth: Line 1)" />
-            <input id="newLineOp" type="number" placeholder="MP / Operator" min="1" style="width:120px" />
-            <button class="primary" onclick="addLine()">Simpan Line</button>
+            <label class="muted">Tanggal: <input id="logDate" type="date" onchange="renderHourlyTable()" /></label>
+            <label class="muted">Jam ke-:
+              <select id="logHour" onchange="renderHourlyTable()">
+                <option value="1">Jam 1</option><option value="2">Jam 2</option><option value="3">Jam 3</option>
+                <option value="4">Jam 4</option><option value="5">Jam 5</option><option value="6">Jam 6</option>
+                <option value="7">Jam 7</option><option value="8">Jam 8</option>
+              </select>
+            </label>
+            <select id="hourlyStyleSelect" onchange="renderHourlyTable()"></select>
+            <button class="primary" onclick="saveHourlyBatch()">Simpan Output Jam Ini</button>
           </div>
-          <h3>2. Tambah Style ke Line</h3>
-          <div class="row">
-            <select id="styleLineSelect"></select>
-            <input id="newStyleCode" placeholder="Kode/Nama Style" />
-            <input id="newStyleOrder" type="number" placeholder="Order Qty (Max)" min="1" style="width:130px" />
-            <button class="primary" onclick="addStyle()">Simpan Style</button>
+          <div style="overflow:auto">
+            <table>
+              <thead>
+                <tr>
+                  <th>Seq</th><th>Proses</th><th>SMV</th><th>Target/Jam</th><th>Order Max</th>
+                  <th>Cum Sblmnya</th><th>Input Jam Ini</th><th>WIP</th><th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="hourlyBody"></tbody>
+            </table>
           </div>
         </div>
+      </section>
 
+      <!-- DELAYS & MODE -->
+      <section id="view-delays" class="view">
+        <div class="grid two-col">
+          <div class="card">
+            <h3>Kontrol Mode Line (Changeover S1→S2 &amp; Parallel A/B)</h3>
+            <div id="lineModeControls"></div>
+          </div>
+          <div class="card">
+            <h3>Catat IE Delay / Downtime</h3>
+            <div class="row">
+              <select id="delayLineSelect"></select>
+              <input id="delayMinutes" type="number" min="1" placeholder="Durasi (mnt)" style="width:120px" />
+              <select id="delayCategory">
+                <option value="Changeover">Changeover S1→S2</option>
+                <option value="Mesin Rusak">Mesin Rusak</option>
+                <option value="Supply Material">Supply Material</option>
+                <option value="Quality Hold">Quality Hold</option>
+              </select>
+              <input id="delayNote" placeholder="Catatan singkat" style="flex:1;min-width:160px" />
+              <button class="warn" onclick="addDelay()">Simpan Delay</button>
+            </div>
+            <div style="max-height:260px;overflow:auto">
+              <table>
+                <thead>
+                  <tr><th>Tanggal</th><th>Line</th><th>Kategori</th><th>Menit</th><th>Catatan</th><th>Aksi</th></tr>
+                </thead>
+                <tbody id="delayBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- EDITOR -->
+      <section id="view-editor" class="view">
         <div class="card">
-          <h3>3. Tambah Proses (One-Piece Flow: P1 → P2 → P3...)</h3>
+          <h3>Edit Semua Data (CRUD)</h3>
           <div class="row">
-            <select id="procStyleSelect" onchange="renderFlowPreview()"></select>
-            <input id="newProcName" placeholder="Nama Proses" />
-            <input id="newProcSmv" type="number" step="0.01" min="0.01" placeholder="SMV (mnt)" style="width:110px" />
-            <button class="primary" onclick="addProcess()">Tambah Proses</button>
-          </div>
-          <div class="muted">Urutan proses otomatis terhubung one-piece flow. Proses 1 tidak dinilai sebagai bottleneck.</div>
-          <div id="flowPreview" class="flow-chain"></div>
-        </div>
-      </div>
-
-      <div class="card" style="margin-top:14px">
-        <h3>Daftar Line, Style &amp; Target Proses</h3>
-        <div id="setupTree"></div>
-      </div>
-    </section>
-
-    <section id="view-hourly" class="view">
-      <div class="card">
-        <h3>Input Output Setiap Jam (Dibatasi Max Order Style)</h3>
-        <div class="row">
-          <label class="muted">Tanggal: <input id="logDate" type="date" onchange="renderHourlyTable()" /></label>
-          <label class="muted">Jam ke-:
-            <select id="logHour" onchange="renderHourlyTable()">
-              <option value="1">Jam 1</option><option value="2">Jam 2</option><option value="3">Jam 3</option>
-              <option value="4">Jam 4</option><option value="5">Jam 5</option><option value="6">Jam 6</option>
-              <option value="7">Jam 7</option><option value="8">Jam 8</option>
+            <select id="editEntity" onchange="renderEditorTable()">
+              <option value="logs">Log Output Per Jam</option>
+              <option value="processes">Proses &amp; SMV</option>
+              <option value="styles">Style &amp; Order Qty</option>
+              <option value="lines">Line, MP &amp; Mode</option>
+              <option value="delays">IE Delay</option>
             </select>
-          </label>
-          <select id="hourlyStyleSelect" onchange="renderHourlyTable()"></select>
-          <button class="primary" onclick="saveHourlyBatch()">Simpan Output Jam Ini</button>
+            <button class="ok" onclick="downloadEditorCsv()">CSV Tabel Ini</button>
+            <button class="danger" onclick="clearAllData()">Hapus Semua Data</button>
+          </div>
+          <div id="editorContainer" style="overflow:auto"></div>
         </div>
-        <div style="overflow:auto">
-          <table>
-            <thead>
-              <tr>
-                <th>Seq</th><th>Proses</th><th>SMV</th><th>Target/Jam (Eff)</th>
-                <th>Order Max</th><th>Cum Output Sblmnya</th><th>Input Jam Ini</th><th>WIP Proses</th><th>Status WIP</th>
-              </tr>
-            </thead>
-            <tbody id="hourlyBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
+      </section>
 
-    <section id="view-editor" class="view">
-      <div class="card">
-        <h3>Edit Semua Data (Line, Style, Proses, Log Jam)</h3>
-        <div class="row">
-          <select id="editEntity" onchange="renderEditorTable()">
-            <option value="logs">Log Output Per Jam</option>
-            <option value="processes">Proses &amp; SMV</option>
-            <option value="styles">Style &amp; Order Qty</option>
-            <option value="lines">Line &amp; MP (Operator)</option>
-          </select>
-          <button class="ok" onclick="downloadEditorCsv()">Download Tabel Edit CSV</button>
+      <!-- REPORTS -->
+      <section id="view-reports" class="view">
+        <div class="print-only">
+          <h2>Laporan Harian / Cum / 7d / 30d — PT UNGARAN SARI GARMENTS KARANGJATI</h2>
+          <p id="printMetaRep"></p>
         </div>
-        <div id="editorContainer" style="overflow:auto"></div>
-      </div>
-    </section>
+        <div class="card">
+          <div class="row" style="justify-content:space-between">
+            <h3 style="margin:0">Laporan Output Proses (Harian, Cumulative, 7 Hari, 30 Hari)</h3>
+            <button class="ok no-print" onclick="downloadReportCsv()">Download CSV</button>
+          </div>
+          <div style="overflow:auto">
+            <table>
+              <thead>
+                <tr>
+                  <th>Line</th><th>Style</th><th>Slot</th><th>Proses</th><th>SMV</th><th>Order Max</th>
+                  <th>Harian</th><th>Cumulative</th><th>7 Hari</th><th>30 Hari</th><th>WIP</th><th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="reportBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
 
-    <section id="view-reports" class="view">
-      <div class="print-only"><h2>Laporan Tabel Output Proses (Harian, Cum, Mingguan, Bulanan)</h2><p id="printMetaRep"></p></div>
-      <div class="card">
-        <div class="row" style="justify-content:space-between">
-          <h3 style="margin:0">Tabel Output Proses — Harian, Cumulative, Mingguan &amp; Bulanan</h3>
-          <button class="ok no-print" onclick="downloadReportCsv()">Download Tabel CSV</button>
-        </div>
-        <div style="overflow:auto">
-          <table>
-            <thead>
-              <tr>
-                <th>Line</th><th>Style</th><th>Proses</th><th>SMV</th><th>Order Max</th>
-                <th>Harian</th><th>Cumulative</th><th>Mingguan (7d)</th><th>Bulanan (30d)</th><th>WIP</th><th>Status WIP</th>
-              </tr>
-            </thead>
-            <tbody id="reportBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-  </main>
+  <div id="toast" class="toast"></div>
 
   <script>
     const STORAGE_KEY = 'garment_ie_system_prod_v3';
-    const API_URL = 'TEMPEL_WEB_APP_URL_DI_SINI';
+    const CLOUD_ENDPOINT = 'TEMPEL_WEB_APP_URL_DI_SINI';
+
+    const SESSION_KEY = 'usg_pcc_session_v1';
+    const CHUNK_SIZE = 45000;
+    const DEFAULT_USERS = [
+      { id: 'admin', displayName: 'admin karangjati', pin: '1234', role: 'admin' },
+      { id: 'admin_karangjati', displayName: 'admin karangjati', pin: '1234', role: 'admin' },
+      { id: 'pcc_karangjati', displayName: 'pcc karangjati', pin: '2026', role: 'PCC Lead' }
+    ];
 
     function uid(prefix = 'id') {
       return prefix + '_' + Math.random().toString(36).slice(2, 8);
     }
 
     function emptyState() {
-      return { lines: [], styles: [], processes: [], logs: [] };
+      return { lines: [], styles: [], processes: [], logs: [], delays: [] };
     }
 
     function normalizeState(parsed) {
+      const src = parsed && parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
       return {
-        lines: Array.isArray(parsed?.lines) ? parsed.lines : [],
-        styles: Array.isArray(parsed?.styles) ? parsed.styles : [],
-        processes: Array.isArray(parsed?.processes) ? parsed.processes : [],
-        logs: Array.isArray(parsed?.logs) ? parsed.logs : []
+        lines: Array.isArray(src?.lines) ? src.lines : [],
+        styles: Array.isArray(src?.styles) ? src.styles : [],
+        processes: Array.isArray(src?.processes) ? src.processes : [],
+        logs: Array.isArray(src?.logs) ? src.logs : [],
+        delays: Array.isArray(src?.delays) ? src.delays : []
       };
     }
 
@@ -291,7 +414,8 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return emptyState();
         return normalizeState(JSON.parse(raw));
-      } catch {
+      } catch (err) {
+        console.error('Gagal baca localStorage:', err);
         return emptyState();
       }
     }
@@ -299,75 +423,33 @@
     let state = loadState();
     let latestMetrics = { procStats: [], lineStats: [], top10Bottlenecks: [] };
     let isSyncing = false;
+    let currentUser = null;
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.className = 'toast' + (isError ? ' err' : '');
+      el.style.display = 'block';
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => { el.style.display = 'none'; }, 3400);
+    }
 
     function setSyncStatus(text, isError = false) {
       const el = document.getElementById('syncStatus');
       if (!el) return;
       el.textContent = text;
-      el.style.color = isError ? '#fca5a5' : '#94a3b8';
+      el.style.color = isError ? '#fca5a5' : '#cbd5e1';
     }
 
-    function isApiConfigured() {
-      return API_URL && !API_URL.includes('TEMPEL_WEB_APP_URL_DI_SINI');
+    function isCloudConfigured() {
+      return Boolean(CLOUD_ENDPOINT && !CLOUD_ENDPOINT.includes('TEMPEL_WEB_APP_URL_DI_SINI'));
     }
 
-    async function syncFromCloud(showAlert = false) {
-      if (!isApiConfigured()) {
-        setSyncStatus('API belum diisi (lokal saja)');
-        if (showAlert) alert('Isi konstanta API_URL dengan Web App URL Google Apps Script terlebih dahulu.');
-        return;
-      }
-      if (isSyncing) return;
-      isSyncing = true;
-      const btn = document.getElementById('btnRefresh');
-      if (btn) btn.disabled = true;
-      setSyncStatus('Mengambil data...');
-      try {
-        const res = await fetch(API_URL, { cache: 'no-store' });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        state = normalizeState(data);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        renderAll();
-        const jam = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        setSyncStatus('Sync OK ' + jam);
-      } catch (err) {
-        console.error('Gagal syncFromCloud:', err);
-        setSyncStatus('Gagal ambil cloud', true);
-        if (showAlert) alert('Gagal mengambil data dari Google Sheets: ' + err.message);
-      } finally {
-        isSyncing = false;
-        if (btn) btn.disabled = false;
-      }
-    }
-
-    async function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      if (!isApiConfigured()) {
-        setSyncStatus('Tersimpan lokal');
-        return;
-      }
-      setSyncStatus('Menyimpan ke Sheets...');
-      try {
-        const res = await fetch(API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(state)
-        });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const jam = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        setSyncStatus('Tersimpan ' + jam);
-      } catch (err) {
-        console.error('Gagal saveState ke Sheets:', err);
-        setSyncStatus('Antre lokal (gagal sync)', true);
-      }
-    }
-
-    function clearAllData() {
-      if (!confirm('Hapus seluruh data Line, Style, Proses, dan Log Output?')) return;
-      state = emptyState();
-      saveState();
-      renderAll();
+    function daysAgoStr(n) {
+      const d = new Date();
+      d.setDate(d.getDate() - n);
+      return d.toISOString().slice(0, 10);
     }
 
     function createSampleState() {
@@ -376,75 +458,173 @@
       const y2 = daysAgoStr(2);
       return {
         lines: [
-          { id: 'line_1', name: 'Line 1 (Kemeja)', operators: 18 },
-          { id: 'line_2', name: 'Line 2 (Polo)', operators: 16 }
+          { id: 'line_kj_1', name: 'Line 1 — Karangjati', operators: 22, mode: 'CHANGEOVER', activeSlot: 'S1' },
+          { id: 'line_kj_2', name: 'Line 2 — Karangjati', operators: 20, mode: 'PARALLEL', activeSlot: 'A/B' },
+          { id: 'line_kj_30', name: 'Line 30 — Karangjati', operators: 24, mode: 'NORMAL', activeSlot: 'MAIN' }
         ],
         styles: [
-          { id: 'st_1', lineId: 'line_1', code: 'SHIRT-OX-101', orderQty: 1200 },
-          { id: 'st_2', lineId: 'line_2', code: 'POLO-PQ-204', orderQty: 1000 }
+          { id: 'st_kj_1', lineId: 'line_kj_1', code: 'KJ-SHIRT-S1', orderQty: 1500, slot: 'S1' },
+          { id: 'st_kj_1b', lineId: 'line_kj_1', code: 'KJ-SHIRT-S2', orderQty: 900, slot: 'S2' },
+          { id: 'st_kj_2a', lineId: 'line_kj_2', code: 'KJ-POLO-A', orderQty: 1100, slot: 'A' },
+          { id: 'st_kj_2b', lineId: 'line_kj_2', code: 'KJ-POLO-B', orderQty: 950, slot: 'B' },
+          { id: 'st_kj_30', lineId: 'line_kj_30', code: 'KJ-JACKET-30', orderQty: 1400, slot: 'MAIN' }
         ],
         processes: [
-          { id: 'p_1', styleId: 'st_1', seq: 1, name: 'Jahit Bahu', smv: 0.65 },
-          { id: 'p_2', styleId: 'st_1', seq: 2, name: 'Pasang Kerah', smv: 1.45 },
-          { id: 'p_3', styleId: 'st_1', seq: 3, name: 'Pasang Lengan', smv: 1.20 },
-          { id: 'p_4', styleId: 'st_1', seq: 4, name: 'Jahit Samping', smv: 0.95 },
-          { id: 'p_5', styleId: 'st_1', seq: 5, name: 'Finishing & QC', smv: 0.75 },
-          { id: 'p_6', styleId: 'st_2', seq: 1, name: 'Placket Depan', smv: 1.10 },
-          { id: 'p_7', styleId: 'st_2', seq: 2, name: 'Pasang Kerah Rib', smv: 1.35 },
-          { id: 'p_8', styleId: 'st_2', seq: 3, name: 'Obras Lengan', smv: 0.90 },
-          { id: 'p_9', styleId: 'st_2', seq: 4, name: 'Hemming Bawah', smv: 0.80 }
+          { id: 'p_1', styleId: 'st_kj_1', seq: 1, name: 'Jahit Bahu', smv: 0.7 },
+          { id: 'p_2', styleId: 'st_kj_1', seq: 2, name: 'Pasang Kerah', smv: 1.5 },
+          { id: 'p_3', styleId: 'st_kj_1', seq: 3, name: 'Finishing & QC', smv: 0.8 },
+          { id: 'p_4', styleId: 'st_kj_1b', seq: 1, name: 'Prep S2', smv: 0.6 },
+          { id: 'p_5', styleId: 'st_kj_1b', seq: 2, name: 'Assemble S2', smv: 1.1 },
+          { id: 'p_6', styleId: 'st_kj_2a', seq: 1, name: 'Placket A', smv: 0.9 },
+          { id: 'p_7', styleId: 'st_kj_2a', seq: 2, name: 'Obras A', smv: 1.4 },
+          { id: 'p_8', styleId: 'st_kj_2b', seq: 1, name: 'Placket B', smv: 0.85 },
+          { id: 'p_9', styleId: 'st_kj_2b', seq: 2, name: 'Obras B', smv: 1.0 },
+          { id: 'p_10', styleId: 'st_kj_30', seq: 1, name: 'Cutting Trim', smv: 0.75 },
+          { id: 'p_11', styleId: 'st_kj_30', seq: 2, name: 'Zipper & Collar', smv: 1.65 },
+          { id: 'p_12', styleId: 'st_kj_30', seq: 3, name: 'Final Inspection', smv: 0.95 }
         ],
         logs: [
-          // Line 1 — 2 hari sebelumnya
-          { id: 'lg_1', date: y2, hour: 1, processId: 'p_1', qty: 240 },
-          { id: 'lg_2', date: y2, hour: 1, processId: 'p_2', qty: 210 },
-          { id: 'lg_3', date: y2, hour: 1, processId: 'p_3', qty: 205 },
-          { id: 'lg_4', date: y2, hour: 1, processId: 'p_4', qty: 200 },
-          { id: 'lg_5', date: y2, hour: 1, processId: 'p_5', qty: 195 },
-          // Line 1 — kemarin
-          { id: 'lg_6', date: y1, hour: 1, processId: 'p_1', qty: 260 },
-          { id: 'lg_7', date: y1, hour: 1, processId: 'p_2', qty: 225 },
-          { id: 'lg_8', date: y1, hour: 1, processId: 'p_3', qty: 215 },
-          { id: 'lg_9', date: y1, hour: 1, processId: 'p_4', qty: 210 },
-          { id: 'lg_10', date: y1, hour: 1, processId: 'p_5', qty: 205 },
-          // Line 1 — hari ini (Jam 1–3) — sengaja membuat WIP bottleneck di P2
-          { id: 'lg_11', date: today, hour: 1, processId: 'p_1', qty: 55 },
-          { id: 'lg_12', date: today, hour: 2, processId: 'p_1', qty: 58 },
-          { id: 'lg_13', date: today, hour: 3, processId: 'p_1', qty: 52 },
-          { id: 'lg_14', date: today, hour: 1, processId: 'p_2', qty: 32 },
-          { id: 'lg_15', date: today, hour: 2, processId: 'p_2', qty: 35 },
-          { id: 'lg_16', date: today, hour: 3, processId: 'p_2', qty: 30 },
-          { id: 'lg_17', date: today, hour: 1, processId: 'p_3', qty: 30 },
-          { id: 'lg_18', date: today, hour: 2, processId: 'p_3', qty: 34 },
-          { id: 'lg_19', date: today, hour: 3, processId: 'p_3', qty: 28 },
-          { id: 'lg_20', date: today, hour: 1, processId: 'p_4', qty: 29 },
-          { id: 'lg_21', date: today, hour: 2, processId: 'p_4', qty: 31 },
-          { id: 'lg_22', date: today, hour: 3, processId: 'p_4', qty: 27 },
-          { id: 'lg_23', date: today, hour: 1, processId: 'p_5', qty: 28 },
-          { id: 'lg_24', date: today, hour: 2, processId: 'p_5', qty: 30 },
-          { id: 'lg_25', date: today, hour: 3, processId: 'p_5', qty: 26 },
-          // Line 2 — hari ini (Jam 1–3) — bottleneck di P2
-          { id: 'lg_26', date: today, hour: 1, processId: 'p_6', qty: 48 },
-          { id: 'lg_27', date: today, hour: 2, processId: 'p_6', qty: 50 },
-          { id: 'lg_28', date: today, hour: 3, processId: 'p_6', qty: 46 },
-          { id: 'lg_29', date: today, hour: 1, processId: 'p_7', qty: 35 },
-          { id: 'lg_30', date: today, hour: 2, processId: 'p_7', qty: 34 },
-          { id: 'lg_31', date: today, hour: 3, processId: 'p_7', qty: 32 },
-          { id: 'lg_32', date: today, hour: 1, processId: 'p_8', qty: 34 },
-          { id: 'lg_33', date: today, hour: 2, processId: 'p_8', qty: 33 },
-          { id: 'lg_34', date: today, hour: 3, processId: 'p_8', qty: 30 },
-          { id: 'lg_35', date: today, hour: 1, processId: 'p_9', qty: 32 },
-          { id: 'lg_36', date: today, hour: 2, processId: 'p_9', qty: 32 },
-          { id: 'lg_37', date: today, hour: 3, processId: 'p_9', qty: 28 }
+          { id: 'lg_1', date: y2, hour: 1, processId: 'p_3', qty: 210 },
+          { id: 'lg_2', date: y1, hour: 1, processId: 'p_3', qty: 235 },
+          { id: 'lg_3', date: today, hour: 1, processId: 'p_1', qty: 95 },
+          { id: 'lg_4', date: today, hour: 1, processId: 'p_2', qty: 45 },
+          { id: 'lg_5', date: today, hour: 1, processId: 'p_3', qty: 44 },
+          { id: 'lg_6', date: y1, hour: 1, processId: 'p_7', qty: 180 },
+          { id: 'lg_7', date: today, hour: 1, processId: 'p_6', qty: 80 },
+          { id: 'lg_8', date: today, hour: 1, processId: 'p_7', qty: 32 },
+          { id: 'lg_9', date: today, hour: 1, processId: 'p_8', qty: 65 },
+          { id: 'lg_10', date: today, hour: 1, processId: 'p_9', qty: 58 },
+          { id: 'lg_11', date: y1, hour: 1, processId: 'p_12', qty: 220 },
+          { id: 'lg_12', date: today, hour: 1, processId: 'p_10', qty: 120 },
+          { id: 'lg_13', date: today, hour: 1, processId: 'p_11', qty: 52 },
+          { id: 'lg_14', date: today, hour: 1, processId: 'p_12', qty: 50 }
+        ],
+        delays: [
+          { id: 'dl_1', date: today, lineId: 'line_kj_1', category: 'Changeover', minutes: 25, note: 'Persiapan S1→S2 Karangjati' },
+          { id: 'dl_2', date: today, lineId: 'line_kj_30', category: 'Supply Material', minutes: 15, note: 'Menunggu aksesori zipper' }
         ]
       };
     }
 
     function loadSampleData(askConfirm = false) {
-      if (askConfirm && state.lines.length && !confirm('Ganti data saat ini dengan contoh data simulasi?')) return;
+      if (askConfirm && state.lines.length && !confirm('Ganti data saat ini dengan contoh data PT UNGARAN SARI GARMENTS KARANGJATI?')) return;
       state = createSampleState();
       saveState();
       renderAll();
+      showToast('Contoh data Karangjati dimuat.');
+    }
+
+    async function syncFromCloud(showAlert = false) {
+      if (!isCloudConfigured()) {
+        setSyncStatus('Lokal (Endpoint belum diisi)');
+        if (showAlert) showToast('Isi CLOUD_ENDPOINT dengan URL Web App /exec Google Apps Script.', true);
+        return;
+      }
+      if (isSyncing) return;
+      isSyncing = true;
+      const btn = document.getElementById('btnRefresh');
+      if (btn) btn.disabled = true;
+      setSyncStatus('Sync dari Sheets...');
+      try {
+        const res = await fetch(CLOUD_ENDPOINT, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const payload = await res.json();
+        const rawText = Array.isArray(payload?.chunks)
+          ? payload.chunks.join('')
+          : (typeof payload?.json === 'string' ? payload.json : null);
+        const parsed = rawText ? JSON.parse(rawText) : payload;
+        state = normalizeState(parsed);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        renderAll();
+        const jam = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        setSyncStatus('Sheets OK ' + jam);
+        if (showAlert) showToast('Sinkronisasi Google Sheets berhasil.');
+      } catch (err) {
+        console.error('syncFromCloud error:', err);
+        setSyncStatus('Gagal Cloud (Lokal aktif)', true);
+        if (showAlert) showToast('Gagal ambil dari Cloud: ' + err.message, true);
+      } finally {
+        isSyncing = false;
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.error('Gagal simpan localStorage:', err);
+        showToast('Gagal menyimpan ke penyimpanan lokal.', true);
+      }
+      if (!isCloudConfigured()) {
+        setSyncStatus('Tersimpan Lokal');
+        return;
+      }
+      setSyncStatus('Mengirim ke Sheets...');
+      try {
+        const jsonStr = JSON.stringify(state);
+        const chunks = [];
+        for (let i = 0; i < jsonStr.length; i += CHUNK_SIZE) {
+          chunks.push(jsonStr.slice(i, i + CHUNK_SIZE));
+        }
+        const body = chunks.length > 1
+          ? JSON.stringify({ chunked: true, chunks, updatedAt: new Date().toISOString(), updatedBy: currentUser?.displayName || 'admin karangjati' })
+          : jsonStr;
+        const res = await fetch(CLOUD_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const jam = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        setSyncStatus('Sheets OK ' + jam);
+      } catch (err) {
+        console.error('saveState cloud error:', err);
+        setSyncStatus('Antre Lokal', true);
+      }
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const rawId = document.getElementById('loginId').value.trim();
+      const pin = document.getElementById('loginPin').value.trim();
+      const normalized = rawId.toLowerCase().replace(/\s+/g, '_');
+      const matched = DEFAULT_USERS.find(u =>
+        (u.id === normalized || u.displayName.toLowerCase() === rawId.toLowerCase()) && u.pin === pin
+      );
+      if (!matched && pin === '1234' && rawId.length > 0) {
+        currentUser = { id: normalized, displayName: rawId, role: 'Operator IE' };
+      } else if (matched) {
+        currentUser = matched;
+      } else {
+        document.getElementById('loginError').textContent = 'ID atau PIN tidak valid.';
+        return;
+      }
+      localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+      document.getElementById('loginError').textContent = '';
+      enterApp();
+    }
+
+    function enterApp() {
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('appShell').style.display = 'block';
+      document.getElementById('userBadge').textContent = `User: ${currentUser?.displayName || 'admin karangjati'}`;
+      renderAll();
+    }
+
+    function logoutUser() {
+      localStorage.removeItem(SESSION_KEY);
+      currentUser = null;
+      document.getElementById('appShell').style.display = 'none';
+      document.getElementById('loginScreen').style.display = 'flex';
+    }
+
+    function clearAllData() {
+      if (!confirm('Hapus seluruh data Line, Style, Proses, Log, dan Delay?')) return;
+      state = emptyState();
+      saveState();
+      renderAll();
+      showToast('Semua data telah dihapus.');
     }
 
     function getEff() {
@@ -456,10 +636,10 @@
     }
 
     function getWipStatus(seq, wip) {
-      if (seq === 1) return { label: 'Excluded (P1)', cls: 'b-info', isBottleneck: false };
-      if (wip > 30) return { label: 'Bottleneck', cls: 'b-bad', isBottleneck: true };
-      if (wip >= 20) return { label: 'Warning', cls: 'b-warn', isBottleneck: false };
-      return { label: 'Normal', cls: 'b-ok', isBottleneck: false };
+      if (seq === 1) return { label: 'Excluded (P1)', cls: 'b-info' };
+      if (wip > 30) return { label: 'Bottleneck', cls: 'b-bad' };
+      if (wip >= 20) return { label: 'Warning', cls: 'b-warn' };
+      return { label: 'Normal', cls: 'b-ok' };
     }
 
     function switchTab(view) {
@@ -472,9 +652,9 @@
     function exportPdf(targetView) {
       document.querySelectorAll('.view').forEach(v => v.classList.remove('print-target'));
       document.getElementById('view-' + targetView).classList.add('print-target');
-      const now = new Date().toLocaleString('id-ID');
-      document.getElementById('printMetaDash').textContent = 'Dicetak: ' + now;
-      document.getElementById('printMetaRep').textContent = 'Dicetak: ' + now;
+      const meta = `PT UNGARAN SARI GARMENTS KARANGJATI • User: ${currentUser?.displayName || 'admin karangjati'} • ${new Date().toLocaleString('id-ID')}`;
+      document.getElementById('printMetaDash').textContent = meta;
+      document.getElementById('printMetaRep').textContent = meta;
       window.print();
     }
 
@@ -497,23 +677,23 @@
 
     function downloadReportCsv() {
       const rows = latestMetrics.procStats.map(p => [
-        p.lineName, p.styleCode, `P${p.seq}. ${p.name}`, p.smv, p.orderQty,
+        p.lineName, p.styleCode, p.slot, `P${p.seq}. ${p.name}`, p.smv, p.orderQty,
         p.dayQty, p.cum, p.weekQty, p.monthQty, p.wip, getWipStatus(p.seq, p.wip).label
       ]);
       downloadCsv(
-        `laporan-output-proses-${new Date().toISOString().slice(0, 10)}.csv`,
-        ['Line', 'Style', 'Proses', 'SMV', 'Order Max', 'Harian', 'Cumulative', 'Mingguan (7d)', 'Bulanan (30d)', 'WIP', 'Status WIP'],
+        `usg-karangjati-laporan-${new Date().toISOString().slice(0, 10)}.csv`,
+        ['Line', 'Style', 'Slot', 'Proses', 'SMV', 'Order Max', 'Harian', 'Cumulative', '7 Hari', '30 Hari', 'WIP', 'Status'],
         rows
       );
     }
 
     function downloadLineSummaryCsv() {
       const rows = latestMetrics.lineStats.map(l => [
-        l.name, l.operators, l.styleCount, l.totalSmv, l.targetDay, l.actualDay, l.effActual, l.totalWip
+        l.name, l.mode, l.operators, l.styleCount, l.totalSmv, l.targetDay, l.actualDay, l.effPct, l.totalWip, l.delayMin
       ]);
       downloadCsv(
-        `ringkasan-line-${new Date().toISOString().slice(0, 10)}.csv`,
-        ['Line', 'MP (Operator)', 'Style Aktif', 'Total SMV', 'Target/Hari', 'Actual Hari Ini', 'Eff Line (%)', 'Total WIP'],
+        `usg-karangjati-line-${new Date().toISOString().slice(0, 10)}.csv`,
+        ['Line', 'Mode', 'MP', 'Style Aktif', 'Total SMV', 'Target/Hari', 'Actual Hari Ini', 'Eff (%)', 'Total WIP', 'Delay (mnt)'],
         rows
       );
     }
@@ -523,7 +703,7 @@
         i + 1, b.lineName, b.styleCode, `P${b.seq}. ${b.name}`, b.wip, getWipStatus(b.seq, b.wip).label
       ]);
       downloadCsv(
-        `top-10-bottleneck-${new Date().toISOString().slice(0, 10)}.csv`,
+        `usg-karangjati-bottleneck-${new Date().toISOString().slice(0, 10)}.csv`,
         ['Rank', 'Line', 'Style', 'Proses', 'WIP', 'Status'],
         rows
       );
@@ -531,22 +711,18 @@
 
     function downloadEditorCsv() {
       const entity = document.getElementById('editEntity').value;
-      const dateStr = new Date().toISOString().slice(0, 10);
+      const d = new Date().toISOString().slice(0, 10);
       if (entity === 'lines') {
-        downloadCsv(`lines-${dateStr}.csv`, ['ID', 'Nama Line', 'MP'], state.lines.map(l => [l.id, l.name, l.operators]));
+        downloadCsv(`lines-${d}.csv`, ['ID', 'Nama', 'MP', 'Mode'], state.lines.map(l => [l.id, l.name, l.operators, l.mode || 'NORMAL']));
       } else if (entity === 'styles') {
-        downloadCsv(`styles-${dateStr}.csv`, ['ID', 'Line ID', 'Style', 'Order Qty'], state.styles.map(s => [s.id, s.lineId, s.code, s.orderQty]));
+        downloadCsv(`styles-${d}.csv`, ['ID', 'Line ID', 'Style', 'Order Qty', 'Slot'], state.styles.map(s => [s.id, s.lineId, s.code, s.orderQty, s.slot || 'MAIN']));
       } else if (entity === 'processes') {
-        downloadCsv(`processes-${dateStr}.csv`, ['ID', 'Style ID', 'Seq', 'Nama Proses', 'SMV'], state.processes.map(p => [p.id, p.styleId, p.seq, p.name, p.smv]));
+        downloadCsv(`processes-${d}.csv`, ['ID', 'Style ID', 'Seq', 'Nama', 'SMV'], state.processes.map(p => [p.id, p.styleId, p.seq, p.name, p.smv]));
+      } else if (entity === 'delays') {
+        downloadCsv(`delays-${d}.csv`, ['ID', 'Tanggal', 'Line ID', 'Kategori', 'Menit', 'Catatan'], state.delays.map(x => [x.id, x.date, x.lineId, x.category, x.minutes, x.note]));
       } else {
-        downloadCsv(`logs-${dateStr}.csv`, ['ID', 'Tanggal', 'Jam', 'Process ID', 'Qty'], state.logs.map(lg => [lg.id, lg.date, lg.hour, lg.processId, lg.qty]));
+        downloadCsv(`logs-${d}.csv`, ['ID', 'Tanggal', 'Jam', 'Process ID', 'Qty'], state.logs.map(lg => [lg.id, lg.date, lg.hour, lg.processId, lg.qty]));
       }
-    }
-
-    function daysAgoStr(n) {
-      const d = new Date();
-      d.setDate(d.getDate() - n);
-      return d.toISOString().slice(0, 10);
     }
 
     function computeMetrics() {
@@ -571,6 +747,7 @@
           seq: Number(p.seq || 1),
           smv: Number(p.smv || 0),
           styleCode: style?.code || '-',
+          slot: style?.slot || 'MAIN',
           orderQty: Number(style?.orderQty || 0),
           lineId: line?.id || '',
           lineName: line?.name || '-',
@@ -595,28 +772,33 @@
         const mp = Math.max(0, Number(line.operators || 0));
         const styles = state.styles.filter(s => s.lineId === line.id);
         const styleProcs = procStats.filter(ps => styles.some(s => s.id === ps.styleId));
-        const totalSmv = styles.reduce((sum, s) => {
-          const pSum = procStats.filter(p => p.styleId === s.id).reduce((a, b) => a + Number(b.smv || 0), 0);
-          return sum + pSum;
-        }, 0);
+        const totalSmv = styles.reduce((sum, s) => sum + procStats.filter(p => p.styleId === s.id).reduce((a, b) => a + Number(b.smv || 0), 0), 0);
         const maxOrder = styles.reduce((a, b) => a + Number(b.orderQty || 0), 0);
         const rawTargetDay = Math.round(totalSmv * mp * eff);
         const targetDay = maxOrder > 0 ? Math.min(maxOrder, rawTargetDay) : rawTargetDay;
-        const lastProcs = Object.values(byStyle)
-          .filter(list => list[0]?.lineId === line.id)
-          .map(list => list[list.length - 1]);
-        const actualDay = lastProcs.reduce((a, b) => a + (b ? b.dayQty : 0), 0);
+
+        const lineStyleLists = Object.values(byStyle).filter(list => list[0]?.lineId === line.id);
+        const actualDay = lineStyleLists.reduce((sum, list) => sum + (list[list.length - 1]?.dayQty || 0), 0);
+        const actual7d = lineStyleLists.reduce((sum, list) => sum + (list[list.length - 1]?.weekQty || 0), 0);
+        const actual30d = lineStyleLists.reduce((sum, list) => sum + (list[list.length - 1]?.monthQty || 0), 0);
         const totalWip = styleProcs.filter(p => p.seq > 1).reduce((a, b) => a + b.wip, 0);
-        const effActual = targetDay > 0 ? (actualDay / targetDay) * eff * 100 : 0;
+        const delayMin = state.delays.filter(d => d.lineId === line.id && String(d.date).slice(0, 10) === today).reduce((a, b) => a + Number(b.minutes || 0), 0);
+        const effPct = targetDay > 0 ? Number(((actualDay / targetDay) * 100).toFixed(1)) : 0;
+
         return {
           ...line,
+          mode: line.mode || 'NORMAL',
+          activeSlot: line.activeSlot || 'MAIN',
           operators: mp,
           styleCount: styles.length,
           totalSmv: Number(totalSmv.toFixed(2)),
           targetDay,
           actualDay,
-          effActual: Number(effActual.toFixed(1)),
-          totalWip
+          actual7d,
+          actual30d,
+          effPct,
+          totalWip,
+          delayMin
         };
       });
 
@@ -631,30 +813,33 @@
 
     function renderAll() {
       const { procStats, lineStats, top10Bottlenecks } = computeMetrics();
-      const effPct = Number(document.getElementById('targetEff').value) || 70;
-
       const totalActual = lineStats.reduce((a, b) => a + b.actualDay, 0);
       const totalTarget = lineStats.reduce((a, b) => a + b.targetDay, 0);
-      const combinedEff = totalTarget > 0 ? ((totalActual / totalTarget) * getEff() * 100).toFixed(1) : '0.0';
       const totalWip = procStats.filter(p => p.seq > 1).reduce((a, b) => a + b.wip, 0);
+      const totalDelay = lineStats.reduce((a, b) => a + b.delayMin, 0);
+      const avgEff = totalTarget > 0 ? ((totalActual / totalTarget) * 100).toFixed(1) : '0.0';
 
       document.getElementById('kpiCards').innerHTML = `
-        <div class="card"><div class="muted">Total Actual Hari Ini</div><div class="kpi-val">${totalActual}</div></div>
-        <div class="card"><div class="muted">Total Target Hari Ini (${effPct}%)</div><div class="kpi-val">${totalTarget}</div></div>
-        <div class="card"><div class="muted">Efisiensi Gabungan Line</div><div class="kpi-val">${combinedEff}%</div></div>
-        <div class="card"><div class="muted">Total WIP (Proses 2+)</div><div class="kpi-val">${totalWip}</div></div>
+        <div class="card"><div class="muted">Actual Hari Ini</div><div class="kpi-val">${totalActual}</div></div>
+        <div class="card"><div class="muted">Target Hari Ini</div><div class="kpi-val">${totalTarget}</div></div>
+        <div class="card"><div class="muted">Pencapaian Line</div><div class="kpi-val">${avgEff}%</div></div>
+        <div class="card"><div class="muted">Total WIP (P2+)</div><div class="kpi-val">${totalWip}</div></div>
+        <div class="card"><div class="muted">Delay IE Hari Ini</div><div class="kpi-val">${totalDelay} mnt</div></div>
       `;
 
       document.getElementById('lineSummaryBody').innerHTML = lineStats.length
         ? lineStats.map(l => {
-            const badge = l.effActual >= effPct ? 'b-ok' : l.effActual >= 50 ? 'b-warn' : 'b-bad';
+            const cls = l.effPct >= 90 ? 'b-ok' : l.effPct >= 65 ? 'b-warn' : 'b-bad';
             return `<tr>
-              <td><b>${l.name}</b></td><td>${l.operators}</td><td>${l.styleCount}</td><td>${l.totalSmv}</td>
+              <td><b>${l.name}</b></td>
+              <td><span class="badge b-info">${l.mode} (${l.activeSlot})</span></td>
+              <td>${l.operators}</td><td>${l.styleCount}</td><td>${l.totalSmv}</td>
               <td>${l.targetDay}</td><td>${l.actualDay}</td>
-              <td><span class="badge ${badge}">${l.effActual}%</span></td><td>${l.totalWip}</td>
+              <td><span class="badge ${cls}">${l.effPct}%</span></td>
+              <td>${l.totalWip}</td><td>${l.delayMin}</td>
             </tr>`;
           }).join('')
-        : `<tr><td colspan="8" class="muted">Belum ada data line. Tambahkan di tab Line, Style &amp; Proses.</td></tr>`;
+        : `<tr><td colspan="10" class="muted">Belum ada data line.</td></tr>`;
 
       document.getElementById('topBottleneckBody').innerHTML = top10Bottlenecks.length
         ? top10Bottlenecks.map((b, i) => {
@@ -665,53 +850,50 @@
               <td><span class="badge ${st.cls}">${st.label}</span></td>
             </tr>`;
           }).join('')
-        : `<tr><td colspan="6" class="muted">Tidak ada proses dengan WIP &gt; 30 (Proses 1 dikecualikan).</td></tr>`;
+        : `<tr><td colspan="6" class="muted">Tidak ada bottleneck (WIP &gt; 30 pada P2+).</td></tr>`;
 
       const lineFilter = document.getElementById('chartLineFilter');
       const curFilter = lineFilter.value;
       lineFilter.innerHTML = `<option value="ALL">Semua Line</option>` + state.lines.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
       lineFilter.value = state.lines.some(l => l.id === curFilter) ? curFilter : 'ALL';
 
-      document.getElementById('styleLineSelect').innerHTML = state.lines.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
+      const lineOptions = state.lines.map(l => `<option value="${l.id}">${l.name}</option>`).join('');
+      document.getElementById('styleLineSelect').innerHTML = lineOptions;
+      document.getElementById('delayLineSelect').innerHTML = lineOptions;
 
-      const procStyleSel = document.getElementById('procStyleSelect');
-      const curProcStyle = procStyleSel.value;
-      procStyleSel.innerHTML = state.styles.map(s => {
+      const styleOptions = state.styles.map(s => {
         const ln = state.lines.find(l => l.id === s.lineId)?.name || '';
-        return `<option value="${s.id}">${ln} — ${s.code} (Order ${s.orderQty})</option>`;
+        return `<option value="${s.id}">${ln} — ${s.code} [${s.slot || 'MAIN'}]</option>`;
       }).join('');
-      if (curProcStyle && state.styles.some(s => s.id === curProcStyle)) procStyleSel.value = curProcStyle;
+      const procSel = document.getElementById('procStyleSelect');
+      const curProc = procSel.value;
+      procSel.innerHTML = styleOptions;
+      if (curProc && state.styles.some(s => s.id === curProc)) procSel.value = curProc;
 
-      const hourlyStyleSel = document.getElementById('hourlyStyleSelect');
-      const curHourStyle = hourlyStyleSel.value;
-      hourlyStyleSel.innerHTML = state.styles.map(s => {
-        const ln = state.lines.find(l => l.id === s.lineId)?.name || '';
-        return `<option value="${s.id}">${ln} — ${s.code}</option>`;
-      }).join('');
-      if (curHourStyle && state.styles.some(s => s.id === curHourStyle)) hourlyStyleSel.value = curHourStyle;
+      const hourSel = document.getElementById('hourlyStyleSelect');
+      const curHour = hourSel.value;
+      hourSel.innerHTML = styleOptions;
+      if (curHour && state.styles.some(s => s.id === curHour)) hourSel.value = curHour;
 
       document.getElementById('setupTree').innerHTML = state.lines.length
         ? state.lines.map(l => {
             const styles = state.styles.filter(s => s.lineId === l.id);
-            return `<div style="margin-bottom:12px;padding:10px;border:1px solid var(--border);border-radius:8px">
-              <b>${l.name}</b> <span class="muted">(MP: ${l.operators})</span>
+            return `<div style="margin-bottom:10px;padding:10px;border:1px solid var(--border);border-radius:8px">
+              <b>${l.name}</b> <span class="muted">(MP: ${l.operators} • Mode: ${l.mode || 'NORMAL'} • Slot: ${l.activeSlot || 'MAIN'})</span>
               ${styles.map(s => {
                 const ps = procStats.filter(p => p.styleId === s.id).sort((a, b) => a.seq - b.seq);
-                const totSmv = ps.reduce((a, b) => a + Number(b.smv || 0), 0).toFixed(2);
                 return `<div style="margin:6px 0 0 12px">
-                  <div>Style: <b>${s.code}</b> | Order Max: <b>${s.orderQty}</b> | Total SMV: <b>${totSmv}</b></div>
-                  <div class="flow-chain">${ps.map(p => {
-                    const st = getWipStatus(p.seq, p.wip);
-                    return `<span class="flow-node">P${p.seq} ${p.name} (${p.smv}m, Tgt/h:${p.targetPerHour}, WIP:${p.wip}, ${st.label})</span>`;
-                  }).join('<span>→</span>')}</div>
+                  <div>Style <b>${s.code}</b> [${s.slot || 'MAIN'}] | Order Max: <b>${s.orderQty}</b></div>
+                  <div class="flow-chain">${ps.map(p => `<span class="flow-node">P${p.seq} ${p.name} (${p.smv}m, WIP:${p.wip})</span>`).join('<span>→</span>')}</div>
                 </div>`;
               }).join('')}
             </div>`;
           }).join('')
-        : `<div class="muted">Belum ada line.</div>`;
+        : '<div class="muted">Belum ada line.</div>';
 
       renderFlowPreview();
       renderHourlyTable();
+      renderDelaysAndModes();
       renderEditorTable();
       renderReportTable(procStats);
       drawChart(lineStats);
@@ -728,34 +910,37 @@
     function addLine() {
       const name = document.getElementById('newLineName').value.trim();
       const operators = Math.max(1, Number(document.getElementById('newLineOp').value) || 0);
-      if (!name || !operators) return alert('Isi nama line dan jumlah MP.');
-      state.lines.push({ id: uid('line'), name, operators });
+      const mode = document.getElementById('newLineMode').value;
+      if (!name || !operators) return showToast('Isi nama line dan MP.', true);
+      const activeSlot = mode === 'CHANGEOVER' ? 'S1' : mode === 'PARALLEL' ? 'A/B' : 'MAIN';
+      state.lines.push({ id: uid('line'), name, operators, mode, activeSlot });
       document.getElementById('newLineName').value = '';
       document.getElementById('newLineOp').value = '';
-      saveState(); renderAll();
+      saveState(); renderAll(); showToast('Line ditambahkan.');
     }
 
     function addStyle() {
       const lineId = document.getElementById('styleLineSelect').value;
       const code = document.getElementById('newStyleCode').value.trim();
       const orderQty = Math.max(1, Number(document.getElementById('newStyleOrder').value) || 0);
-      if (!lineId || !code || !orderQty) return alert('Pilih line, isi kode style, dan order qty.');
-      state.styles.push({ id: uid('st'), lineId, code, orderQty });
+      const slot = document.getElementById('newStyleSlot').value;
+      if (!lineId || !code || !orderQty) return showToast('Lengkapi line, kode style, dan order qty.', true);
+      state.styles.push({ id: uid('st'), lineId, code, orderQty, slot });
       document.getElementById('newStyleCode').value = '';
       document.getElementById('newStyleOrder').value = '';
-      saveState(); renderAll();
+      saveState(); renderAll(); showToast('Style ditambahkan.');
     }
 
     function addProcess() {
       const styleId = document.getElementById('procStyleSelect').value;
       const name = document.getElementById('newProcName').value.trim();
       const smv = Number(document.getElementById('newProcSmv').value);
-      if (!styleId || !name || !(smv > 0)) return alert('Lengkapi proses dan SMV > 0.');
+      if (!styleId || !name || !(smv > 0)) return showToast('Lengkapi proses dan SMV > 0.', true);
       const seq = state.processes.filter(p => p.styleId === styleId).length + 1;
       state.processes.push({ id: uid('p'), styleId, seq, name, smv });
       document.getElementById('newProcName').value = '';
       document.getElementById('newProcSmv').value = '';
-      saveState(); renderAll();
+      saveState(); renderAll(); showToast('Proses ditambahkan.');
     }
 
     function renderHourlyTable() {
@@ -769,16 +954,15 @@
       document.getElementById('hourlyBody').innerHTML = ps.length
         ? ps.map(p => {
             const existing = state.logs.find(l => l.processId === p.id && String(l.date).slice(0, 10) === date && Number(l.hour) === hour);
-            const val = existing ? existing.qty : 0;
             const st = getWipStatus(p.seq, p.wip);
             return `<tr>
               <td>P${p.seq}</td><td>${p.name}</td><td>${p.smv}</td><td>${p.targetPerHour}</td>
               <td>${style?.orderQty || 0}</td><td>${p.cum}</td>
-              <td><input type="number" min="0" data-pid="${p.id}" value="${val}" style="width:90px" /></td>
+              <td><input type="number" min="0" data-pid="${p.id}" value="${existing ? existing.qty : 0}" style="width:90px" /></td>
               <td>${p.wip}</td><td><span class="badge ${st.cls}">${st.label}</span></td>
             </tr>`;
           }).join('')
-        : `<tr><td colspan="9" class="muted">Pilih style yang sudah memiliki proses.</td></tr>`;
+        : '<tr><td colspan="9" class="muted">Pilih style yang sudah memiliki proses.</td></tr>';
     }
 
     function saveHourlyBatch() {
@@ -788,7 +972,7 @@
       const hour = Number(document.getElementById('logHour').value);
       const inputs = [...document.querySelectorAll('#hourlyBody input[data-pid]')];
       if (!inputs.length) return;
-
+      let capped = false;
       for (const inp of inputs) {
         const pid = inp.dataset.pid;
         const qty = Math.max(0, Number(inp.value) || 0);
@@ -797,34 +981,84 @@
           .reduce((a, b) => a + Number(b.qty || 0), 0);
         const maxAllowed = Math.max(0, (style?.orderQty || 0) - otherCum);
         const finalQty = Math.min(qty, maxAllowed);
-        if (qty > maxAllowed) {
-          alert(`Output melebihi Order Max (${style?.orderQty}). Dibatasi menjadi ${finalQty}.`);
-        }
+        if (qty > maxAllowed) capped = true;
         const idx = state.logs.findIndex(l => l.processId === pid && String(l.date).slice(0, 10) === date && Number(l.hour) === hour);
         if (idx >= 0) state.logs[idx].qty = finalQty;
         else state.logs.push({ id: uid('lg'), date, hour, processId: pid, qty: finalQty });
       }
       saveState();
       renderAll();
+      showToast(capped ? 'Output disimpan (dibatasi Order Max).' : 'Output jam tersimpan.');
+    }
+
+    function setLineMode(lineId, mode, activeSlot) {
+      const line = state.lines.find(l => l.id === lineId);
+      if (!line) return;
+      line.mode = mode;
+      line.activeSlot = activeSlot;
+      saveState(); renderAll(); showToast(`Mode ${line.name} diubah ke ${mode} (${activeSlot}).`);
+    }
+
+    function renderDelaysAndModes() {
+      document.getElementById('lineModeControls').innerHTML = state.lines.length
+        ? state.lines.map(l => `
+          <div style="padding:10px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+              <div><b>${l.name}</b> <span class="muted">(${l.mode || 'NORMAL'} • Slot ${l.activeSlot || 'MAIN'})</span></div>
+              <div class="row" style="margin:0">
+                <button onclick="setLineMode('${l.id}','NORMAL','MAIN')">Normal</button>
+                <button class="warn" onclick="setLineMode('${l.id}','CHANGEOVER','S1→S2')">Changeover S1→S2</button>
+                <button class="primary" onclick="setLineMode('${l.id}','PARALLEL','A/B')">Parallel A/B</button>
+              </div>
+            </div>
+          </div>`).join('')
+        : '<div class="muted">Belum ada line.</div>';
+
+      document.getElementById('delayBody').innerHTML = state.delays.length
+        ? state.delays.map(d => {
+            const ln = state.lines.find(l => l.id === d.lineId)?.name || d.lineId;
+            return `<tr>
+              <td>${String(d.date || '').slice(0, 10)}</td><td>${ln}</td><td>${d.category}</td>
+              <td><b>${d.minutes}</b></td><td>${d.note || '-'}</td>
+              <td><button class="danger" onclick="delItem('delays','${d.id}')">Hapus</button></td>
+            </tr>`;
+          }).join('')
+        : '<tr><td colspan="6" class="muted">Belum ada catatan delay.</td></tr>';
+    }
+
+    function addDelay() {
+      const lineId = document.getElementById('delayLineSelect').value;
+      const minutes = Math.max(1, Number(document.getElementById('delayMinutes').value) || 0);
+      const category = document.getElementById('delayCategory').value;
+      const note = document.getElementById('delayNote').value.trim();
+      const date = document.getElementById('logDate').value || new Date().toISOString().slice(0, 10);
+      if (!lineId || !minutes) return showToast('Pilih line dan durasi delay.', true);
+      state.delays.push({ id: uid('dl'), date, lineId, category, minutes, note });
+      document.getElementById('delayMinutes').value = '';
+      document.getElementById('delayNote').value = '';
+      saveState(); renderAll(); showToast('Delay IE tersimpan.');
     }
 
     function renderEditorTable() {
       const entity = document.getElementById('editEntity').value;
       const cont = document.getElementById('editorContainer');
       if (entity === 'lines') {
-        cont.innerHTML = `<table><thead><tr><th>Nama</th><th>MP (Operator)</th><th>Aksi</th></tr></thead><tbody>` +
+        cont.innerHTML = `<table><thead><tr><th>Nama</th><th>MP</th><th>Mode</th><th>Slot</th><th>Aksi</th></tr></thead><tbody>` +
           state.lines.map(l => `<tr>
             <td><input value="${l.name}" onchange="upd('lines','${l.id}','name',this.value)" /></td>
             <td><input type="number" value="${l.operators}" onchange="upd('lines','${l.id}','operators',Math.max(1,Number(this.value)))" /></td>
+            <td><input value="${l.mode || 'NORMAL'}" onchange="upd('lines','${l.id}','mode',this.value)" /></td>
+            <td><input value="${l.activeSlot || 'MAIN'}" onchange="upd('lines','${l.id}','activeSlot',this.value)" /></td>
             <td><button class="danger" onclick="delItem('lines','${l.id}')">Hapus</button></td>
-          </tr>`).join('') + `</tbody></table>`;
+          </tr>`).join('') + '</tbody></table>';
       } else if (entity === 'styles') {
-        cont.innerHTML = `<table><thead><tr><th>Style</th><th>Order Qty</th><th>Aksi</th></tr></thead><tbody>` +
+        cont.innerHTML = `<table><thead><tr><th>Style</th><th>Slot</th><th>Order Qty</th><th>Aksi</th></tr></thead><tbody>` +
           state.styles.map(s => `<tr>
             <td><input value="${s.code}" onchange="upd('styles','${s.id}','code',this.value)" /></td>
+            <td><input value="${s.slot || 'MAIN'}" onchange="upd('styles','${s.id}','slot',this.value)" /></td>
             <td><input type="number" value="${s.orderQty}" onchange="upd('styles','${s.id}','orderQty',Math.max(1,Number(this.value)))" /></td>
             <td><button class="danger" onclick="delItem('styles','${s.id}')">Hapus</button></td>
-          </tr>`).join('') + `</tbody></table>`;
+          </tr>`).join('') + '</tbody></table>';
       } else if (entity === 'processes') {
         cont.innerHTML = `<table><thead><tr><th>Seq</th><th>Proses</th><th>SMV</th><th>Aksi</th></tr></thead><tbody>` +
           state.processes.map(p => `<tr>
@@ -832,36 +1066,42 @@
             <td><input value="${p.name}" onchange="upd('processes','${p.id}','name',this.value)" /></td>
             <td><input type="number" step="0.01" value="${p.smv}" onchange="upd('processes','${p.id}','smv',Math.max(0.01,Number(this.value)))" /></td>
             <td><button class="danger" onclick="delItem('processes','${p.id}')">Hapus</button></td>
-          </tr>`).join('') + `</tbody></table>`;
+          </tr>`).join('') + '</tbody></table>';
+      } else if (entity === 'delays') {
+        cont.innerHTML = `<table><thead><tr><th>Tanggal</th><th>Kategori</th><th>Menit</th><th>Catatan</th><th>Aksi</th></tr></thead><tbody>` +
+          state.delays.map(d => `<tr>
+            <td><input type="date" value="${String(d.date || '').slice(0,10)}" onchange="upd('delays','${d.id}','date',this.value)" /></td>
+            <td><input value="${d.category}" onchange="upd('delays','${d.id}','category',this.value)" /></td>
+            <td><input type="number" value="${d.minutes}" onchange="upd('delays','${d.id}','minutes',Math.max(1,Number(this.value)))" /></td>
+            <td><input value="${d.note || ''}" onchange="upd('delays','${d.id}','note',this.value)" /></td>
+            <td><button class="danger" onclick="delItem('delays','${d.id}')">Hapus</button></td>
+          </tr>`).join('') + '</tbody></table>';
       } else {
         cont.innerHTML = `<table><thead><tr><th>Tanggal</th><th>Jam</th><th>Proses</th><th>Qty</th><th>Aksi</th></tr></thead><tbody>` +
           state.logs.map(lg => {
             const p = state.processes.find(x => x.id === lg.processId);
-            const dVal = String(lg.date || '').slice(0, 10);
             return `<tr>
-              <td><input type="date" value="${dVal}" onchange="upd('logs','${lg.id}','date',this.value)" /></td>
+              <td><input type="date" value="${String(lg.date || '').slice(0,10)}" onchange="upd('logs','${lg.id}','date',this.value)" /></td>
               <td><input type="number" value="${lg.hour}" onchange="upd('logs','${lg.id}','hour',Math.max(1,Number(this.value)))" /></td>
               <td>${p ? p.name : lg.processId}</td>
               <td><input type="number" value="${lg.qty}" onchange="upd('logs','${lg.id}','qty',Math.max(0,Number(this.value)))" /></td>
               <td><button class="danger" onclick="delItem('logs','${lg.id}')">Hapus</button></td>
             </tr>`;
-          }).join('') + `</tbody></table>`;
+          }).join('') + '</tbody></table>';
       }
     }
 
     function upd(arr, id, key, val) {
-      const item = state[arr].find(x => x.id === id);
+      const item = state[arr]?.find(x => x.id === id);
       if (!item) return;
       item[key] = val;
-      saveState();
-      renderAll();
+      saveState(); renderAll();
     }
 
     function delItem(arr, id) {
       if (!confirm('Hapus data ini?')) return;
-      state[arr] = state[arr].filter(x => x.id !== id);
-      saveState();
-      renderAll();
+      state[arr] = (state[arr] || []).filter(x => x.id !== id);
+      saveState(); renderAll(); showToast('Data dihapus.');
     }
 
     function renderReportTable(procStats) {
@@ -869,13 +1109,13 @@
         ? procStats.map(p => {
             const st = getWipStatus(p.seq, p.wip);
             return `<tr>
-              <td>${p.lineName}</td><td>${p.styleCode}</td><td>P${p.seq}. ${p.name}</td>
-              <td>${p.smv}</td><td>${p.orderQty}</td><td>${p.dayQty}</td>
-              <td>${p.cum}</td><td>${p.weekQty}</td><td>${p.monthQty}</td><td>${p.wip}</td>
+              <td>${p.lineName}</td><td>${p.styleCode}</td><td>${p.slot}</td><td>P${p.seq}. ${p.name}</td>
+              <td>${p.smv}</td><td>${p.orderQty}</td><td>${p.dayQty}</td><td>${p.cum}</td>
+              <td>${p.weekQty}</td><td>${p.monthQty}</td><td>${p.wip}</td>
               <td><span class="badge ${st.cls}">${st.label}</span></td>
             </tr>`;
           }).join('')
-        : `<tr><td colspan="11" class="muted">Belum ada data laporan.</td></tr>`;
+        : '<tr><td colspan="12" class="muted">Belum ada data laporan.</td></tr>';
     }
 
     function drawChart(lineStats) {
@@ -883,30 +1123,32 @@
       const ctx = canvas.getContext('2d');
       const period = document.getElementById('chartPeriod').value;
       const filter = document.getElementById('chartLineFilter').value;
-      const mult = period === 'week' ? 5 : period === 'month' ? 22 : 1;
-
+      const mult = period === 'week' ? 7 : period === 'month' ? 30 : 1;
       const rows = lineStats.filter(l => filter === 'ALL' || l.id === filter);
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      const pad = 40;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const pad = 42;
       const w = canvas.width - pad * 2;
       const h = canvas.height - pad * 2;
-      const maxVal = Math.max(100, ...rows.map(r => Math.max(r.targetDay * mult, r.actualDay * mult)));
+
+      const values = rows.map(r => {
+        const tgt = r.targetDay * mult;
+        const act = period === 'week' ? r.actual7d : period === 'month' ? r.actual30d : r.actualDay;
+        return { name: r.name, tgt, act };
+      });
+      const maxVal = Math.max(100, ...values.map(v => Math.max(v.tgt, v.act)));
 
       ctx.strokeStyle = '#334155';
       ctx.beginPath();
       ctx.moveTo(pad, pad); ctx.lineTo(pad, pad + h); ctx.lineTo(pad + w, pad + h);
       ctx.stroke();
 
-      const groupW = w / Math.max(1, rows.length);
-      rows.forEach((r, i) => {
-        const tgt = r.targetDay * mult;
-        const act = r.actualDay * mult;
-        const x0 = pad + i * groupW + groupW * 0.18;
-        const bw = Math.min(34, groupW * 0.28);
-
-        const th = (tgt / maxVal) * h;
-        const ah = (act / maxVal) * h;
+      const groupW = w / Math.max(1, values.length);
+      values.forEach((v, i) => {
+        const x0 = pad + i * groupW + groupW * 0.16;
+        const bw = Math.min(36, groupW * 0.28);
+        const th = (v.tgt / maxVal) * h;
+        const ah = (v.act / maxVal) * h;
 
         ctx.fillStyle = '#38bdf8';
         ctx.fillRect(x0, pad + h - th, bw, th);
@@ -915,22 +1157,26 @@
         ctx.fillRect(x0 + bw + 6, pad + h - ah, bw, ah);
 
         ctx.fillStyle = '#cbd5e1';
-        ctx.font = '12px sans-serif';
-        ctx.fillText(r.name, x0, pad + h + 16);
+        ctx.font = '11.5px sans-serif';
+        ctx.fillText(v.name.slice(0, 18), x0, pad + h + 16);
       });
 
-      ctx.fillStyle = '#38bdf8'; ctx.fillRect(canvas.width - 170, 12, 12, 12);
-      ctx.fillStyle = '#e2e8f0'; ctx.fillText('Target', canvas.width - 152, 23);
-      ctx.fillStyle = '#22c55e'; ctx.fillRect(canvas.width - 95, 12, 12, 12);
-      ctx.fillStyle = '#e2e8f0'; ctx.fillText('Actual', canvas.width - 77, 23);
+      ctx.fillStyle = '#38bdf8'; ctx.fillRect(canvas.width - 180, 12, 12, 12);
+      ctx.fillStyle = '#e2e8f0'; ctx.fillText('Target', canvas.width - 162, 23);
+      ctx.fillStyle = '#22c55e'; ctx.fillRect(canvas.width - 102, 12, 12, 12);
+      ctx.fillStyle = '#e2e8f0'; ctx.fillText('Actual', canvas.width - 84, 23);
     }
 
     document.getElementById('logDate').value = new Date().toISOString().slice(0, 10);
-    if (!state.lines.length) {
-      state = createSampleState();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-    renderAll();
+
+    try {
+      const savedSession = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+      if (savedSession && savedSession.displayName) {
+        currentUser = savedSession;
+        enterApp();
+      }
+    } catch (_) {}
+
     syncFromCloud(false);
   </script>
 </body>
